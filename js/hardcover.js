@@ -105,14 +105,23 @@ export function bookFrom(b, n, today = todayISO()) {
 const BOOK = 'title release_date release_year cached_image';
 export async function getSeries(slug) {
   const data = await gql(`query($slug:String!){series(where:{slug:{_eq:$slug}}){slug name author{name} book_series(
-    distinct_on:position, order_by:[{position:asc},{book:{users_count:desc}}],
-    where:{compilation:{_eq:false},book:{canonical_id:{_is_null:true},is_partial_book:{_eq:false}}}){position book{${BOOK}}}}}`, { slug });
+    order_by:{position:asc}, where:{compilation:{_eq:false},book:{canonical_id:{_is_null:true}}}){position book{${BOOK} is_partial_book users_count}}}}`, { slug });
   const s = data.series[0];
   if (!s) throw new Error('Series not found');
   return { slug: s.slug, name: s.name, author: s.author ? s.author.name : '', books: seriesBooks(s.book_series) };
 }
 // Main books only: whole-number positions, which leaves out novellas and collections.
-export const seriesBooks = (rows, today) => rows.filter((r) => r.position > 0 && Number.isInteger(r.position) && r.book && r.book.title).map((r) => bookFrom(r.book, r.position, today));
+// is_partial_book is often blank on unreleased books, so only an explicit true counts as partial.
+// If two entries share a position, the one more readers have saved wins.
+export function seriesBooks(rows, today) {
+  const best = new Map();
+  for (const { position: n, book } of rows) {
+    if (!(n > 0) || !Number.isInteger(n) || !book || !book.title || book.is_partial_book === true) continue;
+    const have = best.get(n);
+    if (!have || (book.users_count || 0) > (have.users_count || 0)) best.set(n, book);
+  }
+  return [...best].sort((a, b) => a[0] - b[0]).map(([n, book]) => bookFrom(book, n, today));
+}
 
 export async function getBook(slug) {
   const data = await gql(`query($slug:String!){books(where:{slug:{_eq:$slug}},limit:1){${BOOK}}}`, { slug });

@@ -41,6 +41,9 @@ rr.books[6].edited = { date: true }; rr.books[6].date = '2027-09-01';
 m.mergeRemote(rr, remote);
 assert.equal(rr.books[6].date, '2027-09-01');
 
+// Unreleased books often have a blank partial flag: keep them. Real partials and less-read duplicates go.
+assert.deepEqual(seriesBooks([row(3, 'Three', { is_partial_book: null, release_date: '2027-05-01' }), row(1, 'Part of One', { is_partial_book: true, users_count: 9 }), row(1, 'One', { is_partial_book: false, users_count: 5 }), row(1, 'One again', { users_count: 1 })], T).map((r) => r.title), ['One', 'Three']);
+
 // Adding part-way through a series.
 const s = m.makeSeries({ name: 'X', author: 'Y', books: [{ title: 'a' }, { title: 'b' }, { title: 'c', tba: true }], readCount: 1, readingNext: true });
 assert.deepEqual(s.books.map((x) => x.status), ['read', 'reading', '']);
