@@ -12,5 +12,5 @@ export const firebaseConfig = {
 };
 
 // hardcover.app -> Account -> Developer apps -> client ID of a "Single-page app".
-// While this is empty, series search is off and series are typed in by hand.
-export const hardcoverClientId = '';
+// If this is empty, series search is off and series are typed in by hand.
+export const hardcoverClientId = 'dfe8c31a-9d32-4c2a-b786-b4fb6cc6b864';
