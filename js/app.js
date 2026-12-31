@@ -226,7 +226,7 @@ const SHEETS = {
       <div><h3>Book search</h3><p class="muted">${!hc.available() ? 'Hardcover isn’t set up yet, so series are typed in by hand.' : hc.connected() ? 'Connected to Hardcover. Release dates and new books are checked once a day.' : 'Connect Hardcover to search for series and keep release dates current.'}</p>
       ${!hc.available() ? '' : hc.connected() ? '<div class="btns"><button class="link" data-act="refresh-all">Check for updates now</button><button class="link" data-act="hc-off">Disconnect</button></div>' : '<button class="pill main" style="margin-top:10px" data-act="hc-connect">Connect Hardcover</button>'}</div>
       <div><h3>Backup</h3><div class="btns" style="margin-top:10px"><button class="pill" data-act="export">Export</button><button class="pill" data-act="import">Restore from a file</button></div><input type="file" id="file" accept=".json,application/json" hidden></div>
-      <p class="muted">Covers from Open Library${hc.available() ? ' and Hardcover' : ''}.</p>`);
+      <p class="muted">Covers from Open Library${hc.available() ? ' and <a href="https://hardcover.app" target="_blank" rel="noopener">Hardcover</a>' : ''}.</p>`);
   },
 };
 
